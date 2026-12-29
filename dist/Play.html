@@ -1,0 +1,170 @@
+﻿<!doctype html><meta charset=utf-8><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Which APJ? • NSUT</title>
+<style>*{margin:0;touch-action:none;user-select:none}body{background:#08162a;display:grid;place-items:center;height:100dvh;overflow:hidden}canvas{width:min(100vw,177.77dvh);box-shadow:0 16px 80px #0008;cursor:pointer}</style>
+<canvas width=960 height=540></canvas><script>
+const c=document.querySelector('canvas'),g=c.getContext('2d'),ink='#10243d',white='#fff9e9',gold='#ffce54',mint='#63e1bd',red='#ff7964',blue='#185288'
+function box(x,y,w,h,f,r=0){g.fillStyle=f;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()}
+function dot(x,y,r,f){g.fillStyle=f;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function txt(t,x,y,s=16,f=white,a='center'){g.fillStyle=f;g.textAlign=a;g.font='bold '+s+'px Arial';g.fillText(t,x,y)}
+function button(t,x,y,w,f=gold){box(x,y+4,w,52,'#06152a',10);box(x,y,w,52,f,10);txt(t,x+w/2,y+33,19,ink)}
+const avatars=['Coder','Artist','Athlete','Night Owl','Procrastinator','Social Butterfly'],colors=['#3998ff','#fc7073','#0ac699','#ac87fe','#ffa631','#f478b2']
+let avatar=0,mode='menu',stage=1,demo=false,score=0,wrong=0,best=0,time,limit,target,changes,p,cam=0,crowds=[],prof,toast='',ttl=0,keys={},stick=null,walk=false,clock=0,lie,reason
+try{best=+localStorage.apjBest||0}catch{}
+const doors=Array.from({length:11},(_,i)=>({n:i+1,x:260+i*350,y:i%2?392:174}))
+function person(x,y,f,moving=false,type=0){
+ g.save();g.translate(Math.round(x),Math.round(y))
+ let b=moving?Math.sin(clock*13)*4:0
+ box(-18,-6,36,11,'#15233838',6)
+ for(let i of [-1,1]){box(i*7-5,-14+i*b,10,15,ink,3);box(i*7-5,-4+i*b,11,5,white,2)}
+ g.translate(0,-Math.abs(b)*.6)
+ box(-15,-32,30,23,ink,6);box(-13,-31,26,19,f,5);box(-16,-24,5,11,'#da8856',2);box(11,-24,5,11,'#da8856',2)
+ box(-14,-52,28,24,ink,8);box(-11,-46,22,17,'#ffbd82',5);box(-13,-51,26,9,ink,4);box(-12,-47,6,9,ink,2)
+ for(let i of [-1,1])box(i*5-1,-39,3,4,ink)
+ if(type===0)box(-10,-40,21,2,ink)
+ if(type===2)box(-14,-46,29,4,white)
+ if(type===3)box(-15,-55,30,12,f,5)
+ if(type===1||type===5)dot(-13,-48,6,f)
+ txt(type===6?'P':type===7?'S':'★',0,-16,12)
+ g.restore()
+}
+function start(d=false){demo=d;score=wrong=0;setup(d?2:1)}
+function setup(n){
+ stage=n;limit=time=demo?30:n===1?40:45;mode='run';p={x:110,y:286};cam=0;changes=n-1;target=doors[n===1?10:n===2?9:8];prof=null;crowds=[];keys={};stick=null
+ if(n>1)for(let i=0;i<10;i++)crowds.push({x:435+350*i,y:i%2?345:220})
+ say(['','NOTICE   /   Find your first lecture','CLASS GROUP   /   Keep checking for updates','FINAL BELL   /   Beat the lecturer to class'][n])
+}
+function say(s){toast=s;ttl=3.3}
+function end(win,msg){mode=win?'won':'lost';reason=msg;stick=null;if(win&&!demo){score+=400;best=Math.max(best,score);try{localStorage.apjBest=best}catch{}}}
+function enter(){
+ if(mode!=='run')return
+ let d=doors.find(d=>Math.abs(p.x-d.x)<68&&Math.abs(p.y-d.y)<64)
+ if(!d){say('Stand by a numbered door to enter');return}
+ if(d!==target){wrong++;time=Math.max(0,time-5);say('Sorry, wrong class.    −5 seconds');if(!time)end(false,'The bell rang.');return}
+ score+=Math.round(200*time/limit)
+ if(demo||stage===3)end(true,'Attendance marked!')
+ else mode='clear'
+}
+function update(dt){
+ if(mode!=='run')return
+ time=Math.max(0,time-dt);ttl-=dt
+ if(!time)return end(false,'The bell rang.')
+ let x=+(keys.d||keys.arrowright||0)-(keys.a||keys.arrowleft||0),y=+(keys.s||keys.arrowdown||0)-(keys.w||keys.arrowup||0)
+ if(stick){x=stick.x;y=stick.y}
+ let l=Math.hypot(x,y);walk=l>.12
+ if(walk){
+ let speed=(demo?178:126)*dt/l
+ for(let [k,v,min,max] of [['x',x,40,3980],['y',y,174,392]]){
+ let old=p[k];p[k]=Math.max(min,Math.min(max,old+v*speed))
+ if(crowds.some(o=>Math.abs(p.x-o.x)<73&&Math.abs(p.y-o.y)<68))p[k]=old
+ }}
+ cam=Math.max(0,Math.min(3060,p.x-480))
+ if(changes&&p.x>=(changes===2?1430:stage===2?1680:2570)){
+ changes--
+ let choices=stage===2?[0,1,2]:changes?[9,10]:[0,1,2]
+ target=doors[choices[Math.floor(Math.random()*choices.length)]]
+ say('CLASS GROUP   /   Shifted to APJ '+target.n+' !')
+ if(stage===3&&!changes){prof={x:3960,y:282};lie=Math.random()<.5}
+ }
+ if(prof){
+ let dx=target.x-prof.x,dy=target.y-prof.y
+ if(Math.abs(dx)>2)prof.x=Math.max(target.x,prof.x-145*dt)
+ else prof.y+=Math.sign(dy)*145*dt
+ if(Math.hypot(dx,dy)<5)end(false,'The lecturer got there first.')
+ }}
+function hall(d){
+ let x=d.x,y=d.y===174?65:408
+ box(x-335,y,670,130,'#744333');box(x-329,y+4,658,123,'#db9557')
+ for(let i=-5;i<=5;i++)if(i)for(let j=0;j<3;j++){
+ let a=x+i*55-23,b=y+8+j*30
+ box(a,b,46,25,'#92522e',3);box(a+3,b+3,40,16,'#263448',4);box(a,b+17,46,5,'#56372e')}
+ box(x-45,y+9,90,78,'#fae6be');box(x-24,y+29,48,24,'#603629');box(x-19,y+30,38,12,'#f9f6ea')
+ let h=y===65?112:408
+ box(x-335,h,670,52,'#f5e5cc');box(x-335,h+31,670,22,'#999899');box(x-335,h+51,670,5,'#5c6067')
+ box(x-57,h-8,114,64,'#554940');box(x-53,h-5,106,60,'#fffcf1')
+ for(let a of [-45,28])box(x+a,h+6,17,24,'#66828a')
+ box(x-1,h-5,2,60,'#b3a897');box(x-47,h-18,94,31,blue,4);txt('APJ '+d.n,x,h+4,19)
+ for(let i of [-210,210]){box(x+i,h+5,30,36,'#fffdf6');box(x+i,h+5,30,7,red);for(let j=0;j<3;j++)box(x+i+4,h+16+j*6,21,2,'#9aa3a9')}
+}
+function draw(){
+ box(0,0,960,540,ink)
+ g.save();g.translate(-Math.round(cam),0)
+ box(0,65,4020,475,'#d0c8b9')
+ for(let a of [0,3745]){box(a,408,275,61,blue);txt('LECTURE THEATRE COMPLEX',a+137,445,15)}
+ for(let d of doors)if(Math.abs(d.x-cam-480)<825)hall(d)
+ box(0,169,4020,239,'#ddd7ca')
+ for(let i=0;i<4020;i+=80)box(i,169,2,239,'#c4bfb5')
+ for(let i=169;i<=408;i+=80)box(0,i,4020,2,'#c4bfb5')
+ for(let i=0;i<4020;i+=350){g.beginPath();g.moveTo(i,169);g.lineTo(i+160,169);g.lineTo(i+300,408);g.lineTo(i+140,408);g.fillStyle='#fff8d959';g.fill()}
+ box(0,169,4020,12,'#45302b22')
+ for(let o of crowds)if(Math.abs(o.x-cam-480)<560){
+ box(o.x-58,o.y-47,116,94,'#89452430',15)
+ for(let i=0;i<6;i++)person(o.x-37+i%3*37,o.y-10+Math.floor(i/3)*48,colors[(i+3)%6],false,i)}
+ if(prof){person(prof.x,prof.y,ink,true,6)
+ for(let i=0;i<2;i++)person(2330+i*150,305,i?blue:red,false,7)}
+ person(p?.x||110,p?.y||286,colors[avatar],walk,avatar)
+ if(p){let x=p.x,y=p.y-84;box(x-24,y,48,22,ink,6);txt('YOU',x,y+16,13,gold)}
+ g.restore()
+ if(mode==='menu'){
+ box(0,0,960,540,'#081a33d9')
+ txt('N S U T    /    T H E   M U L T I V E R S E',480,75,15,mint)
+ txt('Which APJ?',480,157,83,gold)
+ txt('8:59 AM. Eleven doors. One class that won’t stay put.',480,198,20)
+ person(480,291,colors[avatar],true,avatar)
+ button('‹',304,241,54,white);button('›',602,241,54,white)
+ txt(avatars[avatar],480,321,18)
+ button('Start   [Enter]',260,352,214);button('Demo   [D]',486,352,214,mint)
+ txt('Move with WASD or arrows   •   E / Space at a door   •   P to pause',480,451,17)
+ txt('Touch: drag anywhere to move, then tap ENTER   /   Best '+best,480,484,15,mint)
+ return}
+ box(0,0,960,68,ink)
+ txt(demo?'DEMO':('STAGE  '+stage+' / 3'),22,31,17,mint,'left')
+ txt('Score  '+score,22,54,15,white,'left')
+ let delta=target.x-p.x
+ txt((delta<-67?'←  ':'')+'APJ '+target.n+(delta>67?'  →':delta<-67?'':target.y===174?'   ↑':'   ↓'),258,45,29,gold)
+ box(380,32,300,5,'#546982')
+ for(let d of doors)dot(380+d.x*.075,34,5,d===target?gold:white)
+ dot(380+p.x*.075,34,9,mint)
+ if(prof){dot(380+prof.x*.075,34,8,red);txt('LECTURER',530,59,12,red)}
+ txt(time.toFixed(1)+'s',782,45,30,time<8?red:white)
+ button('Ⅱ',882,6,60,white)
+ if(ttl>0||prof){
+ box(187,74,586,35,ink,9)
+ txt(ttl>0?toast:lie?'Senior A: “Right!”     •     Senior B: “Left!”   /   One lies':'Senior A: “Left!”     •     Senior B: “Right!”   /   One lies',480,98,17,gold)}
+ box(0,469,960,71,ink)
+ txt('WASD   /   Drag to move',185,512,17,white)
+ txt('Wrong doors  '+wrong+'    •    −5s each',525,512,16,white)
+ button('ENTER   [E]',755,477,183)
+ if(stick){dot(stick.a,stick.b,45,'#14294588');dot(stick.a+stick.x*32,stick.b+stick.y*32,20,mint)}
+ if(mode==='run')return
+ box(0,0,960,540,'#061529ad');box(165,114,630,319,ink,22)
+ let pause=mode==='pause',clear=mode==='clear',win=mode==='won'
+ txt(pause?'Paused':clear?'Made it to APJ '+target.n+'!':win?'Human Google Maps':wrong>=3?'Attended the Wrong Class':'Certified Lost Fresher',480,193,36,gold)
+ txt(pause?'Class can wait.':clear?'Next up: '+(stage===1?'crowds and a room change':'two changes and a lecturer race'):reason,480,235,20)
+ txt('Score  '+score+'     /     Wrong doors  '+wrong,480,273,17,mint)
+ if(win)txt('The Lost Fresher   •   “Bhaiya, APJ 7 kahan hai?”',480,310,18)
+ button(pause?'Resume':clear?'Next stage':'Retry',270,345,200);button('Menu',490,345,200,white)
+}
+function go(){if(mode==='menu')start();else if(mode==='clear')setup(stage+1);else if(mode==='pause')mode='run';else if(mode==='run')enter();else start(demo)}
+function pause(){if(mode==='run'){mode='pause';stick=null;keys={}}else if(mode==='pause')go()}
+function menu(){mode='menu';prof=null;stick=null;crowds=[];cam=0;p=null}
+onkeydown=e=>{let k=e.key.toLowerCase();if(e.repeat)return;keys[k]=1
+ if(k==='enter'||k===' '||k==='e')go()
+ else if(k==='p'||k==='escape')pause()
+ else if(mode==='menu'){if(k==='d')start(true);if(k.startsWith('arrow'))avatar=(avatar+(k==='arrowleft'?5:1))%6}
+ else if(k==='m'&&mode!=='run')menu()}
+onkeyup=e=>keys[e.key.toLowerCase()]=0
+onblur=()=>{if(mode==='run')pause()}
+function pos(e){let r=c.getBoundingClientRect();return [(e.clientX-r.left)*960/r.width,(e.clientY-r.top)*540/r.height]}
+c.onpointerdown=e=>{
+ let [x,y]=pos(e)
+ if(mode==='menu'){if(y>235&&y<303)avatar=(avatar+(x<480?5:1))%6
+ if(y>=350&&y<410&&x>255&&x<704)start(x>480)}
+ else if(mode!=='run'){if(y>340&&y<405)x<480?go():menu()}
+ else if(y<70&&x>870)pause()
+ else if(y>467&&x>738)enter()
+ else{c.setPointerCapture(e.pointerId);stick={a:x,b:y,x:0,y:0,id:e.pointerId}}}
+c.onpointermove=e=>{if(stick?.id===e.pointerId){let [x,y]=pos(e),dx=x-stick.a,dy=y-stick.b,l=Math.max(32,Math.hypot(dx,dy));stick.x=dx/l;stick.y=dy/l}}
+c.onpointerup=c.onpointercancel=e=>{if(stick?.id===e.pointerId)stick=null}
+let last=0
+function frame(t){let dt=Math.min(.05,(t-last)/1000);last=t;clock+=dt;update(dt);draw();requestAnimationFrame(frame)}
+requestAnimationFrame(frame)
+</script>
