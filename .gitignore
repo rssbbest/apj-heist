@@ -1,4 +1,4 @@
 node_modules/
-art/
-dist/*
-!dist/Play.html
+dist/
+.vercel/
+*.png
