@@ -2,6 +2,7 @@
 import assert from "node:assert/strict";
 import {
   rooms,
+  runAura,
   tick,
   use,
   action,
@@ -15,6 +16,20 @@ import {
   finish,
 } from "../src/logic.js";
 import { doors, doorOf, bus, inside, height } from "../src/map.js";
+test("a new run resets Aura without losing saved progress", () => {
+  const previous = fresh();
+  previous.guardHits = 2;
+  previous.bonus = 50;
+  assert.equal(runAura(previous), -150);
+  finish(previous, true, "escaped");
+  const profile = reward(previous, { aura: -200, best: 0, wins: 0 });
+  assert.equal(profile.aura, 350);
+  assert.equal(profile.wins, 1);
+  const next = fresh();
+  assert.equal(runAura(next), 0);
+  next.guardHits++;
+  assert.equal(runAura(next), -100);
+});
 function reachable(room, x, z) {
   let seen = new Set(),
     q = [[x, z]],

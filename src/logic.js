@@ -310,6 +310,10 @@ export function finish(s, win, reason) {
       )
     : s.count * 125;
 }
+// Guard fines are already debited from the saved profile; the HUD starts from zero.
+export function runAura(s) {
+  return s.bonus - s.guardHits * guardCost;
+}
 export function reward(s, profile) {
   // Three automatic ID fines already cover the normal 300 Aura loss.
   let gain =

@@ -26,7 +26,7 @@ Hide behind furniture or leave the coloured sight cones before the detection met
 
 ## Scoring
 
-First win +500 Aura, repeat +100, loss −300. One five-second surprise quiz on the second chit changes Aura by ±50 when the run ends. Aura, best score, wins and card eligibility use local browser storage. They belong to this standalone game and do not update the campus website.
+First win +500 Aura, repeat +100, loss −300. One five-second surprise quiz on the second chit changes Aura by ±50 when the run ends. Every new run starts at 0 Aura. The HUD counts only guard fines and the quiz bonus or penalty from this run. The results screen includes the win or loss reward. Lifetime Aura, best score, wins and card eligibility use local browser storage. They belong to this standalone game and do not update the campus website.
 
 ## Project
 

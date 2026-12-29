@@ -3,6 +3,7 @@ const fx = new Foley();
 import { createView } from "./view.js";
 import {
   guardCost,
+  runAura,
   seatTarget,
   pickup,
   plead,
@@ -94,7 +95,7 @@ function title() {
     ],
     '<p class="fine"><b>✦ ' +
       profile.aura +
-      " Aura</b> &nbsp; / &nbsp; Best " +
+      " lifetime Aura</b> &nbsp; / &nbsp; Best " +
       profile.best +
       " &nbsp; / &nbsp; " +
       (profile.wins
@@ -220,9 +221,9 @@ function result() {
       "/1000 points &nbsp; • &nbsp; <b>" +
       (r.gain > fines ? "+" : "") +
       (r.gain - fines) +
-      " Aura</b>" +
+      " Aura this run</b>" +
       (fines ? "<br>Includes −" + fines + " Aura in ID warnings." : "") +
-      "<br>Total " +
+      "<br>Lifetime total " +
       r.aura +
       " Aura " +
       (saved ? "" : "(session only)") +
@@ -354,7 +355,7 @@ function hud() {
   set(
     "stats",
     "✦ " +
-      (profile.aura + s.bonus) +
+      runAura(s) +
       " Aura   /   " +
       (hall
         ? "Guard " + "♥".repeat(3 - s.guardHits) + "♡".repeat(s.guardHits)

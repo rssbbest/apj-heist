@@ -1,4 +1,4 @@
-﻿import { build } from "esbuild";
+import { build } from "esbuild";
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import { resolve } from "node:path";
@@ -48,6 +48,18 @@ try {
   console.log("Audio sources:", sounds);
   await p.keyboard.press("p");
   await p.getByText("On a chai break").waitFor({ timeout: 5000 });
+  const zeroAura = () =>
+    p
+      .locator("#stats")
+      .filter({ hasText: /^\u2726 0 Aura/ })
+      .waitFor({ timeout: 5000 });
+  await p.getByRole("button", { name: /Quit/ }).click();
+  await p.getByText("Play again", { exact: true }).click();
+  await zeroAura();
+  await p.reload();
+  await p.getByText(/-300 lifetime Aura/).waitFor({ timeout: 5000 });
+  await p.keyboard.press("Enter");
+  await zeroAura();
   // Use an in-memory test bundle to take reproducible snapshots in distant areas.
   const script = await build({
     stdin: {
@@ -103,6 +115,14 @@ try {
     if (i === 2) await snap("guard");
   }
   await p.getByText("Play again", { exact: true }).waitFor({ timeout: 5000 });
+  await p.getByText("Play again", { exact: true }).click();
+  await zeroAura();
+  await p.evaluate(() => globalThis.stopByGuard());
+  await p
+    .locator("#stats")
+    .filter({ hasText: /^\u2726 -100 Aura/ })
+    .waitFor({ timeout: 5000 });
+  console.log("Verified Aura on retry, reload and the next guard penalty.");
 } finally {
   await b.close();
 }
