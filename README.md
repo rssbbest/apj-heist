@@ -1,4 +1,6 @@
-﻿# Chit Happens
+# Chit Happens
+
+[**Play Chit Happens at APJ**](https://nsut-apj-heist.vercel.app) | [Play Sports Complex](https://nsut-match-day.vercel.app) | [Sports source](https://github.com/rssbbest/nsut-games/tree/sports-complex)
 
 Double-click **dist/Play.html** to play offline. Use Chrome or Edge with hardware acceleration. The root index.html is a source template.
 
