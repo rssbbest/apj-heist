@@ -45,3 +45,7 @@ Node 22.12+ and npm are for development only. Run npm ci once on a new machine. 
 
 The layout is a playable interpretation of the supplied description. The stair dimensions and bus location are game design choices. South-facing entrances use a low cutaway to keep the player visible. Geometry, textures, dialogue and sound cues are generated in code. Three.js is MIT licensed and the build embeds its license. No footage or assets from the reference game are bundled.
 
+
+## Deploy to Vercel
+
+Import this repository at its root. The build produces dist/index.html for the site homepage and keeps dist/Play.html for offline use. The root index.html is the source template.

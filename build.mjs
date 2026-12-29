@@ -1,5 +1,5 @@
-﻿import { build } from "esbuild";
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { build } from "esbuild";
+import { copyFileSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 const read = (p) => readFileSync(p, "utf8");
 const out = await build({
   entryPoints: ["src/main.js"],
@@ -17,3 +17,4 @@ writeFileSync(
   "dist/Play.html",
   html + "<!--" + read("node_modules/three/LICENSE") + "-->",
 );
+copyFileSync("dist/Play.html", "dist/index.html");
