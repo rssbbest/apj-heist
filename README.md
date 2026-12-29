@@ -1,5 +1,7 @@
 # NSUT Match Day
 
+[**Play NSUT Match Day**](https://nsut-match-day.vercel.app) | [Play APJ](https://nsut-apj-heist.vercel.app) | [APJ source](https://github.com/rssbbest/nsut-games/tree/main)
+
 Play cricket, defend penalties and race around the NSUT Sports Complex. Open Play.html offline in a WebGL-enabled browser.
 
 | Game | Controls |
