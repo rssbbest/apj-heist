@@ -16,15 +16,33 @@
     await p.screenshot({ path: "cabinet.png" });
     const src =
       fs.readFileSync("game.js", "utf8") +
-      ";window.fixture=a=>{start();count=a;stats();finish()};window.pick=()=>{const h=holes.find(h=>h.life>0);return {...h,x:screen(h)[0],z:screen(h)[1]}};";
+      ";window.auraTrial=()=>{start();for(let i=0;i<5;i++){show(holes[0],0,1);lock=-1;hit(holes[0])}lock=-1;hit(holes[1]);finish();end(0)};window.fixture=a=>{start();count=a;stats();finish()};window.pick=()=>{const h=holes.find(h=>h.life>0);return {...h,x:screen(h)[0],z:screen(h)[1]}};";
     const js = require("esbuild").buildSync({
       stdin: { contents: src, resolveDir: process.cwd() },
       bundle: true,
       write: false,
     }).outputFiles[0].text;
-    await p.goto("about:blank");
+    await p.route("https://arcade.test/", (route) =>
+      route.fulfill({ contentType: "text/html", body: "<html></html>" }),
+    );
+    await p.goto("https://arcade.test/");
     await p.setContent(fs.readFileSync("template.html", "utf8"));
     await p.addScriptTag({ content: js });
+
+    await p.evaluate(() => auraTrial());
+    assert.equal(await p.locator("#aura").textContent(), "+170");
+    await p.keyboard.press("Enter");
+    assert.equal(await p.locator("#aura").textContent(), "0");
+    assert.match(await p.locator("#bank").textContent(), /170/);
+    await p.reload();
+    await p.setContent(fs.readFileSync("template.html", "utf8"));
+    await p.addScriptTag({ content: js });
+    await p.evaluate(() => auraTrial());
+    assert.equal(await p.locator("#aura").textContent(), "+70");
+    assert.match(await p.locator("#bank").textContent(), /240/);
+    console.log(
+      "Aura hit, streak, miss, first recruitment, reset and reload passed",
+    );
     for (let [a, name] of [
       [[0, 0, 0, 0, 0], "No hits yet"],
       [[1, 1, 6, 2, 3], "Welcome to IEEE!"],

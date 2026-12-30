@@ -62,7 +62,23 @@ $("#rows").innerHTML = names
       '</span><div class="bar"><i style="background:currentColor"></i></div><b>0</b></div>',
   )
   .join("");
+
+let roundAura = 0,
+  lifetime = 0,
+  recruited = new Set(),
+  newClub = false;
+try {
+  const data = JSON.parse(localStorage.getItem("whacAura") || "{}");
+  if (Number.isSafeInteger(data.total)) lifetime = data.total;
+  if (Array.isArray(data.clubs)) recruited = new Set(data.clubs);
+} catch {}
+const signed = (n) => (n > 0 ? "+" + n : String(n));
 function stats() {
+  $("#aura").textContent = signed(roundAura);
+  $("#aura").style.color = roundAura < 0 ? "#ff9370" : "#ffda52";
+  $("#bank").textContent =
+    "Lifetime Aura  " + lifetime + "   •   " + recruited.size + "/5 societies";
+
   $("#score").textContent = score;
   $("#streak").textContent = chain;
   $("#best").textContent =
@@ -114,6 +130,8 @@ function start() {
   pool = [0, 1, 2, 3, 4];
   bag = [];
   count = pool.map(() => 0);
+  roundAura = 0;
+  newClub = false;
   score = chain = 0;
   time = 30;
   next = 0;
@@ -131,12 +149,33 @@ function dialog(tag, title, reason, action, color = "#ffce45") {
   $("h2").textContent = title;
   $("h2").style.color = color;
   $("#reason").textContent = reason;
+  $("#summary").textContent =
+    "Round Aura " +
+    signed(roundAura) +
+    "  •  Lifetime " +
+    lifetime +
+    (newClub ? "  •  First recruitment +100" : "");
+
   $("#again").textContent = action;
   $("#tally").textContent = names
     .map((n, i) => n + " " + count[i])
     .join("   ·   ");
 }
 function end(id) {
+  if (mode === "end") return;
+  newClub = id >= 0 && !recruited.has(names[id]);
+  if (newClub) {
+    roundAura += 100;
+    recruited.add(names[id]);
+  }
+  lifetime += roundAura;
+  try {
+    localStorage.setItem(
+      "whacAura",
+      JSON.stringify({ total: lifetime, clubs: [...recruited] }),
+    );
+  } catch {}
+
   mode = "end";
   best = Math.max(best, score);
   try {
@@ -190,7 +229,7 @@ function toggle() {
     dialog(
       "NSUT / ARCADE",
       "Paused",
-      "Each whack counts once for recruitment. Streaks add bonus points.",
+      "Hit +10 Aura, miss −5. Every fifth consecutive hit adds 25. First recruitment per society adds 100. Most hits wins.",
       "Resume • Enter",
     );
   }
@@ -215,6 +254,7 @@ function hit(h) {
     if (h === speaker && t - lastTalk < 1.6)
       talk(h, "Arre! Senior ki bhi attendance lagao!");
     chain++;
+    roundAura += chain % 5 === 0 ? 35 : 10;
     count[h.id]++;
     let add = 10 + Math.min(10, chain - 1) * 2;
     score += add;
@@ -235,6 +275,7 @@ function hit(h) {
     if (mode === "tie") return end(h.id);
   } else {
     chain = 0;
+    roundAura -= 5;
     beep(145, 56);
   }
   stats();

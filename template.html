@@ -221,6 +221,25 @@
     #quip span {
       font: 700 19px Arial;
     }
+    #bank,
+    #summary {
+      color: #ffda52;
+      font: bold 16px Arial;
+      text-align: center;
+      margin: 12px 0 0;
+    }
+    .stats b {
+      font-size: 22px;
+    }
+    .stats {
+      padding: 11px;
+    }
+    .stats small {
+      letter-spacing: 1px;
+    }
+    #rows {
+      margin: 8px 0 13px;
+    }
   </style>
   <main>
     <canvas></canvas>
@@ -233,10 +252,12 @@
         Whack the moles for 30 seconds. The society you hit most recruits you!
       </p>
       <div class="stats">
+        <div><small>AURA</small><b id="aura">0</b></div>
         <div><small>TIME</small><b id="clock">30.0</b></div>
         <div><small>POINTS</small><b id="score">0</b></div>
         <div><small>STREAK</small><b id="streak">0</b></div>
       </div>
+      <div id="bank"></div>
       <div id="rows"></div>
       <button id="go">Start • Enter</button>
       <footer>
@@ -250,6 +271,7 @@
         <small id="tag"></small>
         <h2></h2>
         <p id="reason"></p>
+        <p id="summary"></p>
         <p id="tally"></p>
         <button class="gold" id="again"></button>
       </article>

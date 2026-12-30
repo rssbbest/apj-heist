@@ -9,3 +9,7 @@ Hit the most moles from your favourite society before the 30-second timer expire
 Use Q W E, A S D and Z X C for the three rows, or click the board. Enter starts a round, P pauses and M toggles sound. This is an unofficial campus game.
 
 Open Play.html offline or run npm ci and npm run build to generate dist/index.html. Run node checks.cjs and npm test with Edge installed.
+
+## Aura
+
+Each hit earns 10 Aura. An empty strike costs 5 and breaks your streak. Every fifth consecutive hit adds 25. Your first recruitment by each society adds 100. Completed rounds update lifetime Aura in this browser. Replay starts the round at zero.
