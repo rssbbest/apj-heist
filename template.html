@@ -1,0 +1,261 @@
+﻿<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Whac a Soc | NSUT Arcade</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      user-select: none;
+    }
+    body {
+      margin: 0;
+      background: #0c071a;
+      color: #fff6e1;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+    main {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1280px;
+      height: 800px;
+      transform-origin: center;
+      background: radial-gradient(
+        ellipse at 31% 46%,
+        #543584,
+        #1a1135 59%,
+        #100b23
+      );
+      overflow: hidden;
+    }
+    canvas {
+      position: absolute;
+      inset: 0;
+      cursor: none;
+    }
+    aside {
+      position: absolute;
+      top: 40px;
+      right: 38px;
+      width: 358px;
+      height: 720px;
+      padding: 0 10px;
+    }
+    header,
+    footer,
+    .row,
+    .stats,
+    .spread {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header {
+      letter-spacing: 3px;
+      font-size: 15px;
+      font-weight: 900;
+      color: #78ffe5;
+    }
+    h1 {
+      font: italic 1000 62px/0.88 Arial;
+      letter-spacing: -4px;
+      margin: 22px 0 19px;
+      text-shadow: 0 5px #713684;
+    }
+    em {
+      color: #ffcd49;
+    }
+    p {
+      font: 17px/1.35 Arial;
+      color: #e1d6fa;
+      margin: 9px 0 17px;
+    }
+    button {
+      cursor: pointer;
+      font: bold 16px Arial;
+      color: inherit;
+      background: #322454;
+      border: none;
+      border-radius: 11px;
+      padding: 10px 14px;
+    }
+    button:hover {
+      filter: brightness(1.18);
+    }
+    .stats {
+      padding: 13px 17px;
+      border-radius: 15px;
+      background: #0d091e;
+      border: 1px solid #554079;
+    }
+    .stats b {
+      font: 900 27px monospace;
+      color: #fff;
+    }
+    small {
+      display: block;
+      font: bold 12px Arial;
+      letter-spacing: 2px;
+      color: #beace3;
+      margin: 0 0 4px;
+    }
+    .row {
+      gap: 13px;
+      height: 43px;
+      font-size: 18px;
+      font-weight: 900;
+    }
+    .row span {
+      width: 90px;
+    }
+    .row b {
+      width: 30px;
+      text-align: right;
+      color: white;
+    }
+    .bar {
+      flex: 1;
+      height: 9px;
+      background: #382953;
+      border-radius: 9px;
+      overflow: hidden;
+    }
+    .bar i {
+      display: block;
+      height: 100%;
+      border-radius: 9px;
+      transition: width 0.15s;
+    }
+    #rows {
+      margin: 14px 0;
+    }
+    #go,
+    .gold {
+      background: #ffce45;
+      box-shadow: 0 5px #ab5627;
+      color: #25133b;
+      font: 900 21px Arial;
+      padding: 15px;
+      width: 100%;
+      text-transform: uppercase;
+    }
+    footer {
+      margin-top: 18px;
+      color: #c5b5e3;
+      font: bold 14px Arial;
+    }
+    #veil {
+      position: absolute;
+      inset: 0;
+      background: #0a061bd9;
+      display: grid;
+      place-items: center;
+    }
+    #veil[hidden] {
+      display: none;
+    }
+    article {
+      text-align: center;
+      background: #251744;
+      border: 2px solid #7960a8;
+      border-radius: 28px;
+      padding: 38px;
+      width: 580px;
+      box-shadow: 0 20px 80px #0009;
+    }
+    h2 {
+      font-size: 49px;
+      margin: 18px 0 8px;
+    }
+    article p {
+      font-size: 20px;
+    }
+    #toast {
+      position: absolute;
+      bottom: 10px;
+      width: 880px;
+      text-align: center;
+      color: #ffdc62;
+      font: bold 20px Arial;
+      pointer-events: none;
+    }
+    .pop {
+      position: absolute;
+      pointer-events: none;
+      font: 1000 26px Arial;
+      text-shadow: 1px 3px 3px #17042c;
+      animation: rise 0.62s forwards;
+    }
+    @keyframes rise {
+      to {
+        transform: translateY(-70px);
+        opacity: 0;
+      }
+    }
+    #clock {
+      color: #67ffe1;
+    }
+    #quip {
+      position: absolute;
+      top: 23px;
+      left: 85px;
+      width: 710px;
+      padding: 13px 22px;
+      border: 2px solid #735aa7;
+      background: #120e28ee;
+      border-radius: 19px;
+      display: flex;
+      align-items: center;
+      gap: 21px;
+      pointer-events: none;
+      box-shadow: 0 7px 0 #100825;
+    }
+    #quip strong {
+      font: 900 14px Arial;
+      letter-spacing: 1px;
+      white-space: nowrap;
+    }
+    #quip span {
+      font: 700 19px Arial;
+    }
+  </style>
+  <main>
+    <canvas></canvas>
+    <div id="quip"><strong></strong><span></span></div>
+    <div id="toast"></div>
+    <aside>
+      <header>NSUT / ARCADE <button id="mute">Sound on</button></header>
+      <h1>WHAC<br /><em>A SOC!</em></h1>
+      <p>
+        Whack the moles for 30 seconds. The society you hit most recruits you!
+      </p>
+      <div class="stats">
+        <div><small>TIME</small><b id="clock">30.0</b></div>
+        <div><small>POINTS</small><b id="score">0</b></div>
+        <div><small>STREAK</small><b id="streak">0</b></div>
+      </div>
+      <div id="rows"></div>
+      <button id="go">Start • Enter</button>
+      <footer>
+        Q W E &nbsp; / &nbsp; A S D &nbsp; / &nbsp; Z X C
+        <span>or click a mole</span>
+      </footer>
+      <p style="font-size: 14px" id="best"></p>
+    </aside>
+    <div id="veil" hidden>
+      <article>
+        <small id="tag"></small>
+        <h2></h2>
+        <p id="reason"></p>
+        <p id="tally"></p>
+        <button class="gold" id="again"></button>
+      </article>
+    </div>
+  </main>
+  <script>
+    /*bundle*/
+  </script>
+</html>
