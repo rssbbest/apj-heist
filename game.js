@@ -125,7 +125,81 @@ function clear() {
     h.age = 0;
   }
 }
+
+let task = null,
+  challengeIndex = 0,
+  wins = 0,
+  feedbackUntil = 0;
+function shuffled(list) {
+  const copy = list.slice();
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+function issueChallenge() {
+  clear();
+  const order = shuffled(pool).slice(0, 3 + challengeIndex);
+  task = { order, index: 0, until: t + 4.5, bonus: challengeIndex ? 100 : 60 };
+  challengeIndex++;
+  const places = shuffled(holes);
+  pool.forEach((id, i) => show(places[i], id, Infinity));
+  beep(330, 920, 0.26);
+  renderChallenge();
+}
+function renderChallenge() {
+  const el = $("#challenge");
+  el.hidden = false;
+  el.innerHTML =
+    "<strong>SENIOR CHALLENGE  " +
+    challengeIndex +
+    "  /  HIT IN ORDER</strong><span>" +
+    task.order
+      .map(
+        (id, i) =>
+          '<b style="color:' +
+          colors[id] +
+          ";opacity:" +
+          (i < task.index ? 0.45 : 1) +
+          '">' +
+          (i < task.index ? "✓ " : "") +
+          names[id] +
+          "</b>",
+      )
+      .join(" → ") +
+    "</span><strong>+" +
+    task.bonus +
+    " AURA</strong><i></i>";
+}
+function resolveChallenge(success, reason) {
+  if (success) {
+    roundAura += task.bonus;
+    wins++;
+    beep(620, 1460, 0.35);
+  }
+  const el = $("#challenge");
+  el.textContent = success
+    ? "Senior impressed!  +" + task.bonus + " Aura"
+    : reason + "  •  No bonus this time!";
+  feedbackUntil = t + 1.45;
+  task = null;
+  next = 0;
+  for (const h of holes) if (h.life > 0) h.life = 0.16;
+}
+function challengeHit(id) {
+  if (!task) return;
+  if (task.order[task.index] !== id)
+    return resolveChallenge(false, "Out of order, junior!");
+  task.index++;
+  if (task.index === task.order.length) resolveChallenge(true);
+  else renderChallenge();
+}
+
 function start() {
+  task = null;
+  challengeIndex = wins = feedbackUntil = 0;
+  $("#challenge").hidden = true;
   clear();
   pool = [0, 1, 2, 3, 4];
   bag = [];
@@ -185,7 +259,7 @@ function end(id) {
   $("#go").textContent = "Play again";
   $("#toast").textContent = "";
   dialog(
-    "NSUT  /  " + score + " POINTS",
+    "NSUT  /  " + score + " POINTS  /  " + wins + " OF 2 CHALLENGES",
     id < 0 ? "No hits yet" : "Welcome to " + names[id] + "!",
     id < 0 ? "Hit the key below a mole while it is up." : jokes[id],
     "Play again • Enter",
@@ -194,6 +268,8 @@ function end(id) {
   beep(id < 0 ? 190 : 440, id < 0 ? 70 : 1200, 0.36);
 }
 function finish() {
+  task = null;
+  $("#challenge").hidden = true;
   const max = Math.max(...count);
   pool = pool.filter((i) => count[i] === max);
   if (!max) return end(-1);
@@ -256,6 +332,7 @@ function hit(h) {
     chain++;
     roundAura += chain % 5 === 0 ? 35 : 10;
     count[h.id]++;
+    challengeHit(h.id);
     let add = 10 + Math.min(10, chain - 1) * 2;
     score += add;
     beep(185, 70);
@@ -276,6 +353,7 @@ function hit(h) {
   } else {
     chain = 0;
     roundAura -= 5;
+    challengeHit(-1);
     beep(145, 56);
   }
   stats();
@@ -324,7 +402,13 @@ function step(dt) {
     if (!time) {
       finish();
       if (mode === "tie") lock = t + 0.28;
-    } else if (next <= 0) {
+    } else if (task) {
+      if (t >= task.until) resolveChallenge(false, "Time up!");
+      else
+        $("#challenge i").style.transform =
+          "scaleX(" + (task.until - t) / 4.5 + ")";
+    } else if (time <= [22, 10][challengeIndex]) issueChallenge();
+    else if (next <= 0) {
       const available = holes.filter((h) => h.life <= 0 && h.down <= 0);
       if (!bag.length) bag = pool.slice();
       const odds = bag.filter(
@@ -341,6 +425,7 @@ function step(dt) {
       next = 0.32 + time * 0.012;
     }
   }
+  if (!task && t >= feedbackUntil) $("#challenge").hidden = true;
   holes.forEach((h, i) => {
     h.age += dt;
     if (h.life > 0 && h.life <= dt && mode === "run" && t - lastTalk > 2.15)
@@ -371,6 +456,11 @@ function step(dt) {
       h.face.rotation.z = Math.sin(t * 3 + i) * 0.12;
       h.face.rotation.y = Math.cos(t * 2 + i) * 0.16;
     }
+    h.light.scale.setScalar(
+      task && up && task.order[task.index] === h.id
+        ? 1.09 + 0.05 * Math.sin(t * 17)
+        : 1,
+    );
     h.light.visible = up || h.down > 0;
     h.cap.position.y = 0.24 - (h.down > 0 ? 0.09 : 0);
   });

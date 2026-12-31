@@ -240,9 +240,49 @@
     #rows {
       margin: 8px 0 13px;
     }
+    #challenge:not([hidden]) {
+      position: absolute;
+      top: 16px;
+      left: 56px;
+      width: 768px;
+      min-height: 90px;
+      display: flex;
+      align-items: center;
+      justify-content: space-evenly;
+      gap: 14px;
+      padding: 14px 20px;
+      overflow: hidden;
+      border: 2px solid #ffd259;
+      border-radius: 18px;
+      background: #160e30;
+      color: #ffdc69;
+      font: bold 21px Arial;
+      pointer-events: none;
+    }
+    #challenge strong {
+      font-size: 15px;
+      max-width: 134px;
+      text-align: center;
+    }
+    #challenge span {
+      white-space: nowrap;
+    }
+    #challenge i {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 6px;
+      transform-origin: left;
+      background: #70ffe0;
+    }
+    main:has(#challenge:not([hidden])) #quip {
+      visibility: hidden;
+    }
   </style>
   <main>
     <canvas></canvas>
+    <div id="challenge" hidden></div>
     <div id="quip"><strong></strong><span></span></div>
     <div id="toast"></div>
     <aside>

@@ -16,7 +16,7 @@
     await p.screenshot({ path: "cabinet.png" });
     const src =
       fs.readFileSync("game.js", "utf8") +
-      ";window.auraTrial=()=>{start();for(let i=0;i<5;i++){show(holes[0],0,1);lock=-1;hit(holes[0])}lock=-1;hit(holes[1]);finish();end(0)};window.fixture=a=>{start();count=a;stats();finish()};window.pick=()=>{const h=holes.find(h=>h.life>0);return {...h,x:screen(h)[0],z:screen(h)[1]}};";
+      ";window.beginChallenge=()=>{start();time=22;step(.01)};window.nextKey=()=>holes.find(h=>h.life>0&&h.id===task.order[task.index]).key;window.skip=()=>{time=10;step(.01)};window.expire=()=>step(4.6);window.auraTrial=()=>{start();for(let i=0;i<5;i++){show(holes[0],0,1);lock=-1;hit(holes[0])}lock=-1;hit(holes[1]);finish();end(0)};window.fixture=a=>{start();count=a;stats();finish()};window.pick=()=>{const h=holes.find(h=>h.life>0);return {...h,x:screen(h)[0],z:screen(h)[1]}};";
     const js = require("esbuild").buildSync({
       stdin: { contents: src, resolveDir: process.cwd() },
       bundle: true,
@@ -29,6 +29,27 @@
     await p.setContent(fs.readFileSync("template.html", "utf8"));
     await p.addScriptTag({ content: js });
 
+    await p.evaluate(() => beginChallenge());
+    await p.waitForTimeout(420);
+    await p.screenshot({ path: "challenge.png" });
+    await p.keyboard.press("p");
+    await p.keyboard.press("Enter");
+    for (let n = 0; n < 7; n++) {
+      if (n === 3) await p.evaluate(() => skip());
+      await p.waitForTimeout(210);
+      await p.keyboard.press(await p.evaluate(() => nextKey().toLowerCase()));
+    }
+    assert.equal(await p.locator("#aura").textContent(), "+255");
+    await p.evaluate(() => {
+      beginChallenge();
+      expire();
+    });
+    assert.match(await p.locator("#challenge").textContent(), /Time up/);
+    await p.evaluate(() => beginChallenge());
+    let wrong = await p.evaluate(() => (nextKey() === "Q" ? "w" : "q"));
+    await p.keyboard.press(wrong);
+    assert.match(await p.locator("#challenge").textContent(), /Out of order/);
+    console.log("Both challenges, pause, timeout and wrong order passed");
     await p.evaluate(() => auraTrial());
     assert.equal(await p.locator("#aura").textContent(), "+170");
     await p.keyboard.press("Enter");
